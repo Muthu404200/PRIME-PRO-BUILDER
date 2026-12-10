@@ -1,26 +1,347 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ppb-navy: #153b70;
+  --ppb-navy-dark: #0f2b54;
+  --ppb-blue: #2185c5;
+  --ppb-orange: #e97824;
+  --ppb-orange-hover: #d16617;
+  --ppb-purple: #92236f;
+  --ppb-bg: #ffffff;
+  --ppb-bg-secondary: #f7f8fa;
+  --ppb-text-primary: #172033;
+  --ppb-text-secondary: #64748b;
+  --ppb-border: #e2e8f0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: var(--ppb-navy);
+  --color-navy-dark: var(--ppb-navy-dark);
+  --color-brand-blue: var(--ppb-blue);
+  --color-accent-orange: var(--ppb-orange);
+  --color-accent-purple: var(--ppb-purple);
+  --color-surface: var(--ppb-bg);
+  --color-surface-muted: var(--ppb-bg-secondary);
+  --color-ink: var(--ppb-text-primary);
+  --color-ink-muted: var(--ppb-text-secondary);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--ppb-bg);
+  color: var(--ppb-text-primary);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ppb-bg);
+  color: var(--ppb-text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle architectural blueprint grid for hero backdrop */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(21, 59, 112, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 59, 112, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ==========================================================================
+   Prime Pro Builder — Building Construction Loader (CSS converted from SCSS)
+   Sequence:
+   1. Foundation line -> 2. Left wall -> 3. Right wall ->
+   4. Left roof -> 5. Right roof -> 6. Structure complete -> 7. Ready state
+   ========================================================================== */
+
+.ppb-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ppb-bg);
+  background-image:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(33, 133, 197, 0.06) 0%,
+      rgba(255, 255, 255, 0) 62%
+    ),
+    linear-gradient(to right, rgba(21, 59, 112, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 59, 112, 0.03) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    40px 40px,
+    40px 40px;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.55s ease;
+}
+
+.ppb-loader.is-exiting {
+  opacity: 0;
+  transform: translateY(-16px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ppb-loader__stage {
+  position: relative;
+  width: 148px;
+  height: 132px;
+  margin-bottom: 1.5rem;
+}
+
+.ppb-loader__structure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 1. Bottom horizontal foundation line */
+.ppb-loader__foundation {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 124px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ppb-navy) 0%, var(--ppb-blue) 100%);
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center center;
+  animation: ppb-foundation-draw 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+.ppb-loader__foundation::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--ppb-orange);
+  opacity: 0;
+  transform: scaleX(0.4);
+  animation: ppb-foundation-accent 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+}
+
+/* 2. Left wall */
+.ppb-loader__wall-left {
+  position: absolute;
+  bottom: 12px;
+  left: 28px;
+  width: 4px;
+  height: 58px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--ppb-navy);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  animation: ppb-wall-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+
+/* 3. Right wall */
+.ppb-loader__wall-right {
+  position: absolute;
+  bottom: 12px;
+  right: 28px;
+  width: 4px;
+  height: 58px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--ppb-blue);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  animation: ppb-wall-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+}
+
+/* Architectural inner mullions matching logo's central tower geometry */
+.ppb-loader__core {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 34px;
+  height: 44px;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: bottom center;
+  border-left: 2px solid rgba(21, 59, 112, 0.25);
+  border-right: 2px solid rgba(33, 133, 197, 0.3);
+  border-top: 2px solid rgba(146, 35, 111, 0.35);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(33, 133, 197, 0.08),
+    rgba(21, 59, 112, 0.03)
+  );
+  animation: ppb-core-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.96s forwards;
+}
+
+/* 4. Left roof */
+.ppb-loader__roof-left {
+  position: absolute;
+  top: 62px;
+  left: 20px;
+  width: 58px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ppb-navy) 0%, var(--ppb-orange) 100%);
+  transform: rotate(-36deg) scaleX(0);
+  transform-origin: left center;
+  animation: ppb-roof-left-draw 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.74s forwards;
+}
+
+/* 5. Right roof */
+.ppb-loader__roof-right {
+  position: absolute;
+  top: 62px;
+  right: 20px;
+  width: 58px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(270deg, var(--ppb-blue) 0%, var(--ppb-orange) 100%);
+  transform: rotate(36deg) scaleX(0);
+  transform-origin: right center;
+  animation: ppb-roof-right-draw 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.94s forwards;
+}
+
+/* 6. Ridge capstone completion pulse */
+.ppb-loader__ridge {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--ppb-orange);
+  transform: translateX(-50%) rotate(45deg) scale(0);
+  opacity: 0;
+  animation: ppb-ridge-lock 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) 1.18s forwards;
+}
+
+.ppb-loader__progress-track {
+  width: 176px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: rgba(21, 59, 112, 0.1);
+  overflow: hidden;
+  margin-top: 0.75rem;
+}
+
+.ppb-loader__progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--ppb-navy) 0%,
+    var(--ppb-blue) 55%,
+    var(--ppb-orange) 100%
+  );
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: ppb-progress-advance 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+@keyframes ppb-foundation-draw {
+  from {
+    transform: translateX(-50%) scaleX(0);
+  }
+  to {
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes ppb-foundation-accent {
+  from {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ppb-wall-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ppb-core-rise {
+  from {
+    transform: translateX(-50%) scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ppb-roof-left-draw {
+  from {
+    transform: rotate(-36deg) scaleX(0);
+  }
+  to {
+    transform: rotate(-36deg) scaleX(1);
+  }
+}
+
+@keyframes ppb-roof-right-draw {
+  from {
+    transform: rotate(36deg) scaleX(0);
+  }
+  to {
+    transform: rotate(36deg) scaleX(1);
+  }
+}
+
+@keyframes ppb-ridge-lock {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(45deg) scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) rotate(45deg) scale(1);
+  }
+}
+
+@keyframes ppb-progress-advance {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ppb-loader__foundation,
+  .ppb-loader__foundation::after,
+  .ppb-loader__wall-left,
+  .ppb-loader__wall-right,
+  .ppb-loader__core,
+  .ppb-loader__roof-left,
+  .ppb-loader__roof-right,
+  .ppb-loader__ridge,
+  .ppb-loader__progress-fill {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
