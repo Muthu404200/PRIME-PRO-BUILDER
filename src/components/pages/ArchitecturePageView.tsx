@@ -187,8 +187,7 @@ export default function ArchitecturePageView() {
                     src="/images/arch-residential.jpg"
                     alt="Sample contemporary residential architectural exterior"
                     fill
-                    preload={true}
-                    loading="eager"
+                    preload
                     sizes="(max-width: 639px) 100vw, (max-width: 1023px) 90vw, 42vw"
                     className="object-cover"
                   />

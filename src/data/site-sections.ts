@@ -111,10 +111,11 @@ export const TESTIMONIALS_CONTENT = {
 export const COMPANY_CONTACT = {
   businessName: "Prime Pro Builder",
   email: "primeprobuilder@gmail.com",
-  phone: "9003020816",
+  phone: "+91 98408 68380",
   websiteUrl: "https://www.primeprobuilder.com",
-  addressPlaceholder: "Office & site consultations available by appointment (Address editable)",
-  hoursPlaceholder: "Monday – Saturday • Business Hours (Editable)",
+  addressPlaceholder:
+    "45/13, Korukkupet, Washermanpet, Chennai, Tamil Nadu – 600021, India.",
+  hoursPlaceholder: "Consultations & site visits scheduled by appointment",
 };
 
 export const FOOTER_CONTENT = {

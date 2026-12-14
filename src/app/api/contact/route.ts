@@ -1,3 +1,4 @@
+
 import { NextResponse, type NextRequest } from "next/server";
 import {
   sanitizeContactPayload,
@@ -9,208 +10,226 @@ import { sendContactEmails } from "@/lib/mailer";
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_REQUESTS_PER_WINDOW = 5;
 const DUPLICATE_WINDOW_MS = 60 * 1000; // 60 seconds
-const MIN_FORM_FILL_MS = 1500;
+const MIN_FORM_FILL_MS = 1500; // 1.5 seconds
 
-interface RateEntry {
+type RateLimitEntry = {
   count: number;
-  resetAt: number;
-}
+  expiresAt: number;
+};
 
-const ipRateMap = new Map<string, RateEntry>();
+const ipRateMap = new Map<string, RateLimitEntry>();
 const recentSubmissionMap = new Map<string, number>();
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
+
   if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "unknown";
-}
-
-function checkRateLimit(ip: string, now: number): { allowed: boolean; retryAfterSec?: number } {
-  // Opportunistic cleanup to keep map bounded
-  if (ipRateMap.size > 500) {
-    for (const [key, entry] of ipRateMap.entries()) {
-      if (now >= entry.resetAt) ipRateMap.delete(key);
-    }
+    return forwardedFor.split(",")[0].trim();
   }
 
-  const existing = ipRateMap.get(ip);
-  if (!existing || now >= existing.resetAt) {
-    ipRateMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return { allowed: true };
+  const realIp = request.headers.get("x-real-ip");
+
+  if (realIp) {
+    return realIp.trim();
   }
 
-  if (existing.count >= MAX_REQUESTS_PER_WINDOW) {
-    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-    return { allowed: false, retryAfterSec };
-  }
-
-  existing.count += 1;
-  return { allowed: true };
-}
-
-function isDuplicateSubmission(
-  email: string,
-  subject: string,
-  message: string,
-  now: number
-): boolean {
-  if (recentSubmissionMap.size > 500) {
-    for (const [key, expiry] of recentSubmissionMap.entries()) {
-      if (now >= expiry) recentSubmissionMap.delete(key);
-    }
-  }
-
-  const fingerprint = `${email}|${subject.toLowerCase()}|${message.toLowerCase()}`;
-  const expiry = recentSubmissionMap.get(fingerprint);
-  if (expiry && now < expiry) {
-    return true;
-  }
-  recentSubmissionMap.set(fingerprint, now + DUPLICATE_WINDOW_MS);
-  return false;
+  return "unknown";
 }
 
 export async function POST(request: NextRequest) {
-  let rawBody: Partial<ContactSubmissionPayload>;
-
   try {
-    rawBody = (await request.json()) as Partial<ContactSubmissionPayload>;
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "failed",
-        message: "Invalid request payload. Please submit valid JSON data.",
-      },
-      { status: 400 }
-    );
-  }
+    // 1. Parse request body
+    let rawBody: Partial<ContactSubmissionPayload>;
 
-  // Honeypot spam trap: silently succeed without sending emails
-  if (
-    typeof rawBody.companyWebsite === "string" &&
-    rawBody.companyWebsite.trim().length > 0
-  ) {
-    return NextResponse.json(
-      {
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "invalid_request",
+          message: "Invalid request data. Please try again.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      !rawBody ||
+      typeof rawBody !== "object" ||
+      Array.isArray(rawBody)
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "invalid_request",
+          message: "Invalid request data. Please try again.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const now = Date.now();
+
+    // 2. Honeypot bot protection
+    if (
+      typeof rawBody.companyWebsite === "string" &&
+      rawBody.companyWebsite.trim() !== ""
+    ) {
+      return NextResponse.json({
         ok: true,
         status: "sent",
         message: "Thank you for contacting Prime Pro Builder.",
-      },
-      { status: 200 }
-    );
-  }
+      });
+    }
 
-  const now = Date.now();
+    // 3. Minimum form completion time
+    const formStartedAt = Number(rawBody.formStartedAt);
 
-  // Automated bot speed trap
-  if (
-    typeof rawBody.formStartedAt === "number" &&
-    Number.isFinite(rawBody.formStartedAt) &&
-    now - rawBody.formStartedAt < MIN_FORM_FILL_MS
-  ) {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "failed",
-        message: "Submission rejected. Please review your details and try again.",
-      },
-      { status: 400 }
-    );
-  }
-
-  const clientIp = getClientIp(request);
-  const rateCheck = checkRateLimit(clientIp, now);
-  if (!rateCheck.allowed) {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "failed",
-        message:
-          "Too many enquiries sent from this connection. Please wait a few minutes or call 9003020816.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(rateCheck.retryAfterSec ?? 60),
+    if (
+      Number.isFinite(formStartedAt) &&
+      formStartedAt > 0 &&
+      now >= formStartedAt &&
+      now - formStartedAt < MIN_FORM_FILL_MS
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "invalid_request",
+          message: "Please take a moment to complete the form.",
         },
-      }
-    );
-  }
+        { status: 400 }
+      );
+    }
 
-  const sanitized = sanitizeContactPayload(rawBody);
-  const { valid, errors } = validateContactFields(sanitized);
+    // 4. IP-based rate limiting
+    const clientIp = getClientIp(request);
+    const rateLimitEntry = ipRateMap.get(clientIp);
 
-  if (!valid) {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "validation_error",
-        message: "Please check the highlighted form fields and try again.",
-        errors,
-      },
-      { status: 400 }
-    );
-  }
+    if (!rateLimitEntry || now > rateLimitEntry.expiresAt) {
+      ipRateMap.set(clientIp, {
+        count: 1,
+        expiresAt: now + RATE_LIMIT_WINDOW_MS,
+      });
+    } else if (rateLimitEntry.count >= MAX_REQUESTS_PER_WINDOW) {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "rate_limited",
+          message:
+            "Too many enquiries. Please try again later or call +91 98408 68380.",
+        },
+        { status: 429 }
+      );
+    } else {
+      rateLimitEntry.count += 1;
+      ipRateMap.set(clientIp, rateLimitEntry);
+    }
 
-  if (
-    isDuplicateSubmission(
-      sanitized.email,
-      sanitized.subject,
-      sanitized.message,
-      now
-    )
-  ) {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "duplicate",
-        message:
-          "Your enquiry was just submitted. Please wait a moment before sending another message.",
-      },
-      { status: 429 }
-    );
-  }
+    // 5. Sanitize submitted data
+    const sanitized = sanitizeContactPayload(rawBody);
 
-  try {
-    const delivery = await sendContactEmails(sanitized);
+    // 6. Validate submitted data
+    const { valid, errors } = validateContactFields(sanitized);
 
-    if (delivery.adminSent && delivery.customerSent) {
+    if (!valid) {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "validation_error",
+          message: "Please correct the highlighted fields.",
+          errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    // 7. Duplicate submission protection
+    const fingerprint = [
+      sanitized.email.toLowerCase(),
+      sanitized.service.toLowerCase(),
+      sanitized.location.toLowerCase(),
+      sanitized.subject.toLowerCase(),
+      sanitized.message.toLowerCase(),
+    ].join("|");
+
+    const previousSubmission = recentSubmissionMap.get(fingerprint);
+
+    if (previousSubmission && now < previousSubmission) {
+      return NextResponse.json(
+        {
+          ok: false,
+          status: "duplicate",
+          message:
+            "This enquiry was recently submitted. Please wait before submitting it again.",
+        },
+        { status: 429 }
+      );
+    }
+
+    // 8. Send admin notification and customer confirmation emails
+    const emailResult = await sendContactEmails(sanitized);
+
+    // 9. Record delivered submissions to prevent duplicate submits for 60 seconds
+    if (emailResult.adminSent) {
+      recentSubmissionMap.set(
+        fingerprint,
+        now + DUPLICATE_WINDOW_MS
+      );
+    }
+
+    // 10. Both emails sent successfully
+    if (emailResult.adminSent && emailResult.customerSent) {
       return NextResponse.json(
         {
           ok: true,
           status: "sent",
           message:
-            "Thank you for contacting Prime Pro Builder. Your enquiry has been received and a confirmation email has been sent to your inbox.",
+            "Thank you for contacting Prime Pro Builder! Your enquiry has been received and a confirmation email has been sent to your inbox.",
         },
         { status: 200 }
       );
     }
 
-    return NextResponse.json(
-      {
-        ok: true,
-        status: "partial",
-        message:
-          "Your enquiry was received by our team, though we could not send a confirmation email to your address right now.",
-      },
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error(
-      "[API /api/contact] Failed to deliver admin enquiry email:",
-      error instanceof Error ? error.message : "Unknown mail error"
-    );
+    // 11. Admin email sent, customer confirmation failed
+    if (emailResult.adminSent && !emailResult.customerSent) {
+      return NextResponse.json(
+        {
+          ok: true,
+          status: "partial",
+          message:
+            "Your enquiry was delivered to Prime Pro Builder, but we could not send the confirmation email to your inbox right now. For immediate assistance, please call +91 98408 68380.",
+        },
+        { status: 207 }
+      );
+    }
+
+    throw new Error("Email delivery did not complete successfully.");
+
+  } catch (error: unknown) {
+    // 12. Detailed server-side error logging
+    const err = error as {
+      name?: string;
+      message?: string;
+      code?: string;
+      responseCode?: number;
+      command?: string;
+    };
+
+    console.error("[API /api/contact] Email delivery failed:", {
+      name: err?.name ?? "UnknownError",
+      message: err?.message ?? "Unknown error occurred",
+      code: err?.code ?? null,
+      responseCode: err?.responseCode ?? null,
+      command: err?.command ?? null,
+    });
 
     return NextResponse.json(
       {
         ok: false,
         status: "failed",
         message:
-          "We could not send your enquiry right now due to a temporary email issue. Please try again or reach us directly at primeprobuilder@gmail.com or 9003020816.",
+          "We could not send your enquiry right now due to a temporary email issue. Please try again shortly or reach us directly at primeprobuilder@gmail.com or +91 98408 68380.",
       },
       { status: 500 }
     );

@@ -34,19 +34,24 @@ export const SITE_IDENTITY = {
   url: "https://www.primeprobuilder.com",
   logoPath: "/images/prime-pro-builder-logo.png",
   email: "primeprobuilder@gmail.com",
-  phone: "9003020816",
-  whatsappNumber: "919003020816",
+  phone: "+91 98408 68380",
+  phoneHref: "tel:+919840868380",
+  whatsappNumber: "919840868380",
   whatsappDefaultMessage:
-    "Hello Prime Pro Builder! I visited your website and I'm interested in learning more about your services. Could you please provide more details?",
+    "Hello Prime Pro Builder, I would like to enquire about your construction services.",
   description:
     "Prime Pro Builder integrates real estate land and building transactions, architectural planning and elevation design, and custom residential and commercial construction.",
+  address:
+    "45/13, Korukkupet, Washermanpet, Chennai, Tamil Nadu – 600021, India.",
+  addressShort:
+    "45/13, Korukkupet, Washermanpet,\nChennai, Tamil Nadu – 600021, India.",
   addressPlaceholder:
-    "Consultations & site visits scheduled by appointment (Update verified office address here)",
-  hoursPlaceholder: "Monday – Saturday • Business Hours (Editable)",
-  // Configurable Google Maps iframe URL — replace q= with your verified office address or coordinates
+    "45/13, Korukkupet, Washermanpet, Chennai, Tamil Nadu – 600021, India.",
+  hoursPlaceholder: "Consultations & site visits scheduled by appointment",
+  // Configurable Google Maps iframe URL — defaults to verified Chennai office address
   googleMapsEmbedUrl:
     process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL ||
-    "https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed",
+    "https://maps.google.com/maps?q=45%2F13%2C%20Korukkupet%2C%20Washermanpet%2C%20Chennai%2C%20Tamil%20Nadu%20600021%2C%20India&t=&z=15&ie=UTF8&iwloc=&output=embed",
   social: {
     // Configurable official profile URLs — update once official accounts are ready
     facebookUrl:
@@ -80,9 +85,9 @@ export const HEADER_LOGO = {
 } as const;
 
 export const NAVBAR_TOP_BAR = {
-  phoneDisplay: "+91 98765 43210",
-  phoneHref: "tel:+919876543210",
-  email: "info@primeprobuilder.com",
+  phoneDisplay: "+91 98408 68380",
+  phoneHref: "tel:+919840868380",
+  email: "primeprobuilder@gmail.com",
   location: "Chennai, Tamil Nadu",
   tagline: "Building Trust. Creating Landmarks.",
   socials: [
@@ -297,38 +302,38 @@ export const WHY_CHOOSE_HIGHLIGHTS: WhyChooseItem[] = [
 ];
 
 export const CONTACT_SERVICE_OPTIONS = [
-  "Land / Property Buying",
-  "Land / Property Selling",
-  "Architecture & Building Design",
   "Residential Construction",
   "Commercial Construction",
+  "Architectural Design",
+  "3D Elevation & 2D Plans",
+  "Land & Properties",
   "Other",
 ] as const;
 
 export const HOME_AEO_FAQ = [
   {
-    question: "What services does Prime Pro Builder offer?",
+    question: "What services does Prime Pro Builder offer in Chennai?",
     answer:
-      "Prime Pro Builder operates across three integrated areas: Real Estate (buying and selling land and buildings), Architecture & Design (architectural building design, residential planning, 2D floor plans, and 3D elevation design), and Construction (residential, commercial, and custom requirement-based building construction).",
+      "Prime Pro Builder is a residential and commercial construction company in Chennai operating across three integrated areas: Construction (residential homes, commercial buildings, and custom turnkey execution), Architecture & Design (architectural building design, 2D floor plans, and 3D elevation designs), and Real Estate (buying and selling land and buildings).",
   },
   {
-    question: "Does Prime Pro Builder buy and sell land?",
+    question: "Does Prime Pro Builder buy and sell land and properties?",
     answer:
-      "Yes. Prime Pro Builder buys and sells both land and existing buildings, handling properties owned by the company as well as properties belonging to external property owners.",
+      "Yes. Prime Pro Builder assists with buying and selling both land and existing buildings in Chennai, handling properties owned by the company as well as properties belonging to external property owners.",
   },
   {
-    question: "Can customers request custom building designs?",
+    question: "Can customers request custom 2D floor plans and 3D elevations?",
     answer:
-      "Yes. Our architecture and planning workflow creates custom 2D floor plans, residential building layouts, and 3D elevation designs tailored to each customer's site and functional requirements.",
+      "Yes. Our architectural planning workflow creates custom 2D floor plans, residential building layouts, and 3D elevation designs tailored to each customer's plot dimensions and functional requirements.",
   },
   {
-    question: "Does the company provide residential construction?",
+    question: "Does Prime Pro Builder handle both residential and commercial construction?",
     answer:
-      "Yes. Prime Pro Builder handles custom residential construction as well as commercial construction and tailored building projects built to customer requirements.",
+      "Yes. Prime Pro Builder executes custom residential house construction as well as commercial building construction shaped around client specifications and structural discipline.",
   },
   {
-    question: "How can customers contact Prime Pro Builder?",
+    question: "Where is Prime Pro Builder located and how can customers contact you?",
     answer:
-      "Customers can reach Prime Pro Builder via the enquiry form on the Contact page, by email at primeprobuilder@gmail.com, or by phone/WhatsApp at 9003020816.",
+      "Prime Pro Builder is located at 45/13, Korukkupet, Washermanpet, Chennai, Tamil Nadu – 600021, India. You can submit an enquiry on our Contact page, email primeprobuilder@gmail.com, or call / WhatsApp +91 98408 68380.",
   },
 ] as const;

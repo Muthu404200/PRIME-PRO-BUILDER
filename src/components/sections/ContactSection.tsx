@@ -38,7 +38,7 @@ export default function ContactSection() {
 
             <div className="mt-8 space-y-4">
               <a
-                href={`tel:${SITE_IDENTITY.phone}`}
+                href={SITE_IDENTITY.phoneHref}
                 className="block rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#2185C5]/50"
               >
                 <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">

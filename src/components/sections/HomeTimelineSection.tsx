@@ -10,8 +10,8 @@ import {
 import {
   PRIME_EASE,
   SlideUp,
-  StaggerItem,
   StaggerReveal,
+  staggerItemVariants,
 } from "@/components/animations/MotionPrimitives";
 import { WORKING_PROCESS_STEPS } from "@/data/site-config";
 
@@ -92,32 +92,34 @@ export default function HomeTimelineSection() {
           <StaggerReveal amount={0.1}>
             <ol className="grid grid-cols-1 gap-6 lg:grid-cols-6 lg:gap-4">
               {WORKING_PROCESS_STEPS.map((item, idx) => (
-                <StaggerItem key={item.step} className="h-full">
-                  <li className="relative h-full pl-16 lg:pl-0 lg:pt-0">
-                    {/* Step Node */}
-                    <div className="absolute top-1 left-0 lg:relative lg:top-0 lg:mx-auto flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#F7F8FA] bg-[#153B70] font-display text-sm font-extrabold text-white shadow-sm">
-                      <span
-                        className={
-                          idx === WORKING_PROCESS_STEPS.length - 1
-                            ? "text-[#E97824]"
-                            : ""
-                        }
-                      >
-                        {item.step}
-                      </span>
-                    </div>
+                <motion.li
+                  key={item.step}
+                  variants={staggerItemVariants}
+                  className="relative h-full pl-16 lg:pl-0 lg:pt-0"
+                >
+                  {/* Step Node */}
+                  <div className="absolute top-1 left-0 lg:relative lg:top-0 lg:mx-auto flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#F7F8FA] bg-[#153B70] font-display text-sm font-extrabold text-white shadow-sm">
+                    <span
+                      className={
+                        idx === WORKING_PROCESS_STEPS.length - 1
+                          ? "text-[#E97824]"
+                          : ""
+                      }
+                    >
+                      {item.step}
+                    </span>
+                  </div>
 
-                    {/* Card Content */}
-                    <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 lg:mt-5 lg:h-[calc(100%-4.25rem)] transition-colors hover:border-[#2185C5]/45">
-                      <h3 className="font-display text-base font-bold text-[#172033]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#64748B]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </li>
-                </StaggerItem>
+                  {/* Card Content */}
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 lg:mt-5 lg:h-[calc(100%-4.25rem)] transition-colors hover:border-[#2185C5]/45">
+                    <h3 className="font-display text-base font-bold text-[#172033]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#64748B]">
+                      {item.description}
+                    </p>
+                  </div>
+                </motion.li>
               ))}
             </ol>
           </StaggerReveal>

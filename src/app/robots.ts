@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_IDENTITY } from "@/data/site-config";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://www.primeprobuilder.com/sitemap.xml",
+    sitemap: `${SITE_IDENTITY.url}/sitemap.xml`,
   };
 }

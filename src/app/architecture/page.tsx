@@ -3,27 +3,29 @@ import ArchitecturePageView from "@/components/pages/ArchitecturePageView";
 import { SITE_IDENTITY } from "@/data/site-config";
 
 export const metadata: Metadata = {
-  title: "Architecture & Building Design",
+  title: "Architectural Design, 2D Floor Plans & 3D Elevations in Chennai",
   description:
-    "Explore architectural design concepts, residential building planning, 2D floor plans, and 3D elevation designs by Prime Pro Builder.",
+    "Explore architectural design, residential building planning, 2D floor plans, and 3D elevation designs in Chennai by Prime Pro Builder.",
   alternates: {
     canonical: "/architecture",
   },
   openGraph: {
-    title: "Architecture & Design | Prime Pro Builder",
+    title: "Architectural Design, 2D Plans & 3D Elevations | Prime Pro Builder",
     description:
-      "Residential architecture, commercial facades, building elevations, and spatial design concepts.",
+      "Residential architecture, commercial facades, 2D floor plans, and 3D elevation design concepts in Chennai.",
     url: `${SITE_IDENTITY.url}/architecture`,
     images: ["/images/arch-residential.jpg"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Architecture & Design | Prime Pro Builder",
+    title: "Architectural Design & 3D Elevation Chennai | Prime Pro Builder",
     description:
-      "Residential architecture, commercial facades, building elevations, and spatial design concepts.",
+      "Custom 2D floor plans, 3D elevations, and residential & commercial architectural design in Chennai.",
     images: ["/images/arch-residential.jpg"],
   },
 };
+
+const organizationId = `${SITE_IDENTITY.url}/#organization`;
 
 const architectureJsonLd = [
   {
@@ -47,13 +49,18 @@ const architectureJsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Architectural Planning, 2D Floor Plans & 3D Elevations",
+    name: "Architectural Design, 2D Floor Plans & 3D Elevations",
     provider: {
-      "@type": "Organization",
+      "@type": ["GeneralContractor", "Organization"],
+      "@id": organizationId,
       name: SITE_IDENTITY.name,
     },
+    areaServed: {
+      "@type": "City",
+      name: "Chennai",
+    },
     description:
-      "Architectural building design, residential planning, 2D floor plans, and 3D elevation design concepts.",
+      "Architectural building design, residential planning, 2D floor plans, and 3D elevation design concepts in Chennai.",
   },
 ];
 

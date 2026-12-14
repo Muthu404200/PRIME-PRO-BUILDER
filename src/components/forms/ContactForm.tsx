@@ -18,7 +18,9 @@ const INITIAL_VALUES: ContactFormValues = {
   name: "",
   email: "",
   phone: "",
-  subject: CONTACT_SERVICE_OPTIONS[0],
+  service: "",
+  location: "",
+  subject: "",
   message: "",
 };
 
@@ -71,6 +73,8 @@ export default function ContactForm({
   showQuickConnect = false,
 }: ContactFormProps) {
   const formStartedAtRef = useRef<number>(0);
+  const submittingRef = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [honeypot, setHoneypot] = useState("");
@@ -101,9 +105,27 @@ export default function ContactForm({
     }
   };
 
+  const focusFirstInvalidField = (fieldErrors: ContactFieldErrors) => {
+    const orderedFields: (keyof ContactFormValues)[] = [
+      "name",
+      "email",
+      "phone",
+      "service",
+      "location",
+      "subject",
+      "message",
+    ];
+    const firstKey = orderedFields.find((key) => Boolean(fieldErrors[key]));
+    if (!firstKey || !formRef.current) return;
+    const el = formRef.current.elements.namedItem(firstKey);
+    if (el instanceof HTMLElement) {
+      el.focus();
+    }
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (submittingRef.current || isSubmitting) return;
 
     const sanitized = sanitizeContactPayload(values);
     const validation = validateContactFields(sanitized);
@@ -114,9 +136,11 @@ export default function ContactForm({
       setFeedbackMessage(
         "Please complete all required fields accurately before submitting."
       );
+      focusFirstInvalidField(validation.errors);
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setErrors({});
     setSubmitStatus("idle");
@@ -133,21 +157,31 @@ export default function ContactForm({
         }),
       });
 
-      const data = (await response.json()) as ContactApiResponse;
+      let data: ContactApiResponse | null = null;
+      try {
+        data = (await response.json()) as ContactApiResponse;
+      } catch {
+        data = null;
+      }
 
-      if (!response.ok || !data.ok) {
-        if (data.errors) {
+      if (!response.ok || !data?.ok) {
+        if (data?.errors) {
           setErrors(data.errors);
+          focusFirstInvalidField(data.errors);
         }
         setSubmitStatus("failed");
         setFeedbackMessage(
-          data.message ||
-            "We could not submit your enquiry right now. Please try again."
+          data?.message ||
+            (response.status === 429
+              ? "Too many requests right now. Please wait a moment and try again."
+              : "We could not submit your enquiry right now. Please try again.")
         );
         return;
       }
 
-      setSubmitStatus(data.status === "partial" ? "partial" : "sent");
+      setSubmitStatus(
+        response.status === 207 || data.status === "partial" ? "partial" : "sent"
+      );
       setFeedbackMessage(data.message);
       setValues(INITIAL_VALUES);
       setHoneypot("");
@@ -158,6 +192,7 @@ export default function ContactForm({
         `A network error occurred while sending your enquiry. Please check your connection or call ${SITE_IDENTITY.phone}.`
       );
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -179,7 +214,12 @@ export default function ContactForm({
         email from our team.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className="mt-6 space-y-5"
+      >
         {/* Honeypot spam protection */}
         <div className="sr-only" aria-hidden="true">
           <label htmlFor="companyWebsite">Company Website</label>
@@ -208,6 +248,7 @@ export default function ContactForm({
               name="name"
               type="text"
               required
+              maxLength={100}
               autoComplete="name"
               placeholder="Your full name"
               value={values.name}
@@ -243,6 +284,7 @@ export default function ContactForm({
               name="email"
               type="email"
               required
+              maxLength={160}
               autoComplete="email"
               placeholder="you@example.com"
               value={values.email}
@@ -282,8 +324,9 @@ export default function ContactForm({
               name="phone"
               type="tel"
               required
+              maxLength={24}
               autoComplete="tel"
-              placeholder="Enter your phone number"
+              placeholder="+91 98408 68380"
               value={values.phone}
               onChange={(e) => handleFieldChange("phone", e.target.value)}
               aria-invalid={Boolean(errors.phone)}
@@ -306,36 +349,113 @@ export default function ContactForm({
             )}
           </div>
 
-          {/* Service Required */}
+          {/* Service Interested In */}
+          <div>
+            <label
+              htmlFor="contact-service"
+              className="block text-sm font-semibold text-[#172033]"
+            >
+              Service Interested In <span className="text-[#E97824]">*</span>
+            </label>
+            <select
+              id="contact-service"
+              name="service"
+              required
+              value={values.service}
+              onChange={(e) => handleFieldChange("service", e.target.value)}
+              aria-invalid={Boolean(errors.service)}
+              aria-describedby={
+                errors.service ? "contact-service-error" : undefined
+              }
+              className={`mt-1.5 block min-h-12 w-full rounded-lg border bg-[#F7F8FA] px-4 py-3 text-sm transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+                values.service ? "text-[#172033]" : "text-[#64748B]"
+              } ${
+                errors.service
+                  ? "border-red-500 focus:ring-red-500/20"
+                  : "border-[#E2E8F0] focus:border-[#2185C5] focus:ring-[#2185C5]/20"
+              }`}
+            >
+              <option value="">Select a service</option>
+              {CONTACT_SERVICE_OPTIONS.map((option) => (
+                <option key={option} value={option} className="text-[#172033]">
+                  {option}
+                </option>
+              ))}
+            </select>
+            {errors.service && (
+              <p
+                id="contact-service-error"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
+                {errors.service}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {/* Project Location */}
+          <div>
+            <label
+              htmlFor="contact-location"
+              className="block text-sm font-semibold text-[#172033]"
+            >
+              Project Location
+            </label>
+            <input
+              id="contact-location"
+              name="location"
+              type="text"
+              maxLength={150}
+              placeholder="City, area, or neighbourhood"
+              value={values.location}
+              onChange={(e) => handleFieldChange("location", e.target.value)}
+              aria-invalid={Boolean(errors.location)}
+              aria-describedby={
+                errors.location ? "contact-location-error" : undefined
+              }
+              className={`mt-1.5 block min-h-12 w-full rounded-lg border bg-[#F7F8FA] px-4 py-3 text-sm text-[#172033] placeholder:text-[#64748B]/70 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+                errors.location
+                  ? "border-red-500 focus:ring-red-500/20"
+                  : "border-[#E2E8F0] focus:border-[#2185C5] focus:ring-[#2185C5]/20"
+              }`}
+            />
+            {errors.location && (
+              <p
+                id="contact-location-error"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
+                {errors.location}
+              </p>
+            )}
+          </div>
+
+          {/* Subject */}
           <div>
             <label
               htmlFor="contact-subject"
               className="block text-sm font-semibold text-[#172033]"
             >
-              Service Required <span className="text-[#E97824]">*</span>
+              Subject
             </label>
-            <select
+            <input
               id="contact-subject"
               name="subject"
-              required
+              type="text"
+              maxLength={140}
+              placeholder="Brief subject for your enquiry"
               value={values.subject}
               onChange={(e) => handleFieldChange("subject", e.target.value)}
               aria-invalid={Boolean(errors.subject)}
               aria-describedby={
                 errors.subject ? "contact-subject-error" : undefined
               }
-              className={`mt-1.5 block min-h-12 w-full rounded-lg border bg-[#F7F8FA] px-4 py-3 text-sm text-[#172033] transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
+              className={`mt-1.5 block min-h-12 w-full rounded-lg border bg-[#F7F8FA] px-4 py-3 text-sm text-[#172033] placeholder:text-[#64748B]/70 transition-colors focus:bg-white focus:outline-none focus:ring-2 ${
                 errors.subject
                   ? "border-red-500 focus:ring-red-500/20"
                   : "border-[#E2E8F0] focus:border-[#2185C5] focus:ring-[#2185C5]/20"
               }`}
-            >
-              {CONTACT_SERVICE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            />
             {errors.subject && (
               <p
                 id="contact-subject-error"
@@ -360,6 +480,7 @@ export default function ContactForm({
             name="message"
             rows={4}
             required
+            maxLength={3000}
             placeholder="Describe your property, architectural design, or construction requirements..."
             value={values.message}
             onChange={(e) => handleFieldChange("message", e.target.value)}
@@ -386,8 +507,8 @@ export default function ContactForm({
         {/* Status Notification */}
         {submitStatus !== "idle" && feedbackMessage && (
           <div
-            role="status"
-            aria-live="polite"
+            role={submitStatus === "failed" ? "alert" : "status"}
+            aria-live={submitStatus === "failed" ? "assertive" : "polite"}
             className={`rounded-xl border p-4 text-sm font-medium ${
               submitStatus === "sent"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-900"
@@ -436,16 +557,16 @@ export default function ContactForm({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat with Prime Pro Builder on WhatsApp with predefined enquiry message"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153B70]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-2.5 py-2.5 text-xs sm:px-3.5 sm:text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153B70]"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
 
             <a
-              href={`tel:${SITE_IDENTITY.phone}`}
+              href={SITE_IDENTITY.phoneHref}
               aria-label={`Call Prime Pro Builder at ${SITE_IDENTITY.phone}`}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#153B70] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#0F2B54] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#153B70] px-2.5 py-2.5 text-xs sm:px-3.5 sm:text-sm font-semibold text-white transition-colors hover:bg-[#0F2B54] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
             >
               <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Call</span>
@@ -465,7 +586,7 @@ export default function ContactForm({
                   ? "Prime Pro Builder Facebook"
                   : "Configure NEXT_PUBLIC_FACEBOOK_URL for official page"
               }
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#153B70]/20 bg-[#F7F8FA] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#153B70] transition-colors hover:border-[#2185C5] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#153B70]/20 bg-[#F7F8FA] px-2.5 py-2.5 text-xs sm:px-3.5 sm:text-sm font-semibold text-[#153B70] transition-colors hover:border-[#2185C5] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
             >
               <FacebookIcon />
               <span>Facebook</span>
@@ -485,7 +606,7 @@ export default function ContactForm({
                   ? "Prime Pro Builder Instagram"
                   : "Configure NEXT_PUBLIC_INSTAGRAM_URL for official profile"
               }
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#92236F]/25 bg-[#F7F8FA] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#92236F] transition-colors hover:border-[#E97824] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#92236F]/25 bg-[#F7F8FA] px-2.5 py-2.5 text-xs sm:px-3.5 sm:text-sm font-semibold text-[#92236F] transition-colors hover:border-[#E97824] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
             >
               <InstagramIcon />
               <span>Instagram</span>

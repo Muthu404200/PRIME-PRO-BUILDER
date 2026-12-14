@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import {
   FadeIn,
   StaggerItem,
@@ -116,7 +116,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-[#D8E5F5]">
               <li>
                 <a
-                  href={`tel:${SITE_IDENTITY.phone}`}
+                  href={SITE_IDENTITY.phoneHref}
                   className="inline-flex min-h-9 items-center gap-2.5 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824] rounded-xs"
                 >
                   <Phone
@@ -151,6 +151,13 @@ export default function Footer() {
                   />
                   <span>WhatsApp Enquiry</span>
                 </a>
+              </li>
+              <li className="flex items-start gap-2.5 pt-1 text-xs leading-relaxed text-[#D8E5F5]">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 text-[#E97824] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{SITE_IDENTITY.address}</span>
               </li>
             </ul>
           </StaggerItem>

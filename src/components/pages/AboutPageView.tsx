@@ -118,8 +118,7 @@ export default function AboutPageView() {
                     src="/images/hero-architecture.jpg"
                     alt="Contemporary commercial and residential building crafted with concrete, steel, and glass"
                     fill
-                    preload={true}
-                    loading="eager"
+                    preload
                     sizes="(max-width: 1023px) 100vw, 48vw"
                     className="object-cover"
                   />

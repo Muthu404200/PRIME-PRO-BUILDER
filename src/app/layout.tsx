@@ -30,14 +30,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Prime Pro Builder | Real Estate, Architecture & Construction",
+    default:
+      "Prime Pro Builder | Construction Company & Builders in Chennai",
     template: "%s | Prime Pro Builder",
   },
   description:
-    "Building Dreams. Designing Spaces. Connecting Properties. Prime Pro Builder delivers real estate land and building transactions, 2D/3D architectural design, and residential and commercial construction.",
-  alternates: {
-    canonical: "/",
-  },
+    "Prime Pro Builder is a residential and commercial construction company in Chennai offering house construction services, architectural design, 2D floor plans, 3D elevations, and land & property services.",
   icons: {
     icon: [{ url: "/images/logo.png", type: "image/png" }],
     shortcut: "/images/logo.png",
@@ -45,26 +43,26 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     url: SITE_URL,
     siteName: "Prime Pro Builder",
-    title: "Prime Pro Builder | Real Estate, Architecture & Construction",
+    title: "Prime Pro Builder | Builders, Architecture & Construction in Chennai",
     description:
-      "Integrated real estate buying and selling, architectural building design, and residential and commercial construction by Prime Pro Builder.",
+      "Residential and commercial construction, architectural design, 2D floor plans, 3D elevations, and land & property services in Chennai by Prime Pro Builder.",
     images: [
       {
         url: "/images/hero-architecture.jpg",
         width: 1200,
         height: 896,
-        alt: "Prime Pro Builder architectural construction showcase",
+        alt: "Prime Pro Builder residential and commercial construction showcase in Chennai",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prime Pro Builder | Real Estate, Architecture & Construction",
+    title: "Prime Pro Builder | Construction Company in Chennai",
     description:
-      "Real estate land and building transactions, architectural planning, and residential and commercial construction.",
+      "Residential construction, commercial construction, 2D plans, 3D elevations, and land & property services in Chennai.",
     images: ["/images/hero-architecture.jpg"],
   },
   robots: {

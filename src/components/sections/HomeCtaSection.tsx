@@ -14,7 +14,7 @@ export default function HomeCtaSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SlideUp>
-          <div className="relative overflow-hidden rounded-3xl border border-[#153B70]/15 bg-gradient-to-br from-[#153B70] via-[#153B70] to-[#0F2B54] p-8 sm:p-12 lg:p-14 text-white shadow-[0_24px_60px_rgba(21,59,112,0.16)]">
+          <div className="relative overflow-hidden rounded-3xl border border-[#153B70]/15 bg-gradient-to-br from-[#153B70] via-[#153B70] to-[#0F2B54] p-6 sm:p-12 lg:p-14 text-white shadow-[0_24px_60px_rgba(21,59,112,0.16)]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#2185C5]/20 blur-2xl"
@@ -52,7 +52,7 @@ export default function HomeCtaSection() {
                 </Link>
 
                 <a
-                  href={`tel:${SITE_IDENTITY.phone}`}
+                  href={SITE_IDENTITY.phoneHref}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3.5 text-sm sm:text-base font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E97824]"
                 >
                   <Phone

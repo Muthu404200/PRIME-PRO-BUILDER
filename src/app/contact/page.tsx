@@ -3,27 +3,29 @@ import ContactPageView from "@/components/pages/ContactPageView";
 import { SITE_IDENTITY } from "@/data/site-config";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact Us | Construction Company in Chennai",
   description:
-    "Contact Prime Pro Builder at 9003020816 or primeprobuilder@gmail.com for land and building buying or selling, architectural 2D/3D design, and residential or commercial construction.",
+    "Contact Prime Pro Builder in Korukkupet, Chennai at +91 98408 68380 or primeprobuilder@gmail.com for residential construction, commercial construction, 2D plans, 3D elevations, and land enquiries.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact Prime Pro Builder",
+    title: "Contact Prime Pro Builder | Builders in Chennai",
     description:
-      "Send an enquiry or connect directly with Prime Pro Builder regarding real estate, architecture, or construction.",
+      "Send an enquiry or connect directly with Prime Pro Builder in Chennai for residential or commercial construction, architectural design, or property consultation.",
     url: `${SITE_IDENTITY.url}/contact`,
     images: ["/images/hero-architecture.jpg"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact Prime Pro Builder",
+    title: "Contact Prime Pro Builder | Chennai",
     description:
-      "Send an enquiry or connect directly with Prime Pro Builder regarding real estate, architecture, or construction.",
+      "Send an enquiry or call +91 98408 68380 for construction, architecture, and property enquiries in Chennai.",
     images: ["/images/hero-architecture.jpg"],
   },
 };
+
+const organizationId = `${SITE_IDENTITY.url}/#organization`;
 
 const contactJsonLd = [
   {
@@ -49,6 +51,21 @@ const contactJsonLd = [
     "@type": "ContactPage",
     name: "Contact Prime Pro Builder",
     url: `${SITE_IDENTITY.url}/contact`,
+    mainEntity: {
+      "@type": ["GeneralContractor", "Organization"],
+      "@id": organizationId,
+      name: SITE_IDENTITY.name,
+      email: SITE_IDENTITY.email,
+      telephone: SITE_IDENTITY.phone,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "45/13, Korukkupet, Washermanpet",
+        addressLocality: "Chennai",
+        addressRegion: "Tamil Nadu",
+        postalCode: "600021",
+        addressCountry: "IN",
+      },
+    },
   },
 ];
 

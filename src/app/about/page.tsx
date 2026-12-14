@@ -3,27 +3,29 @@ import AboutPageView from "@/components/pages/AboutPageView";
 import { SITE_IDENTITY } from "@/data/site-config";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "About Us | Builders & Construction Company in Chennai",
   description:
-    "Learn about Prime Pro Builder—uniting real estate land and building transactions, architectural planning and 3D elevation design, and residential and commercial construction.",
+    "Learn about Prime Pro Builder in Korukkupet, Washermanpet, Chennai—uniting residential and commercial construction, architectural design, 2D floor plans, 3D elevations, and property services.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Prime Pro Builder | Real Estate, Architecture & Construction",
+    title: "About Prime Pro Builder | Construction Company in Chennai",
     description:
-      "Discover Prime Pro Builder's integrated approach across property transactions, 2D/3D architectural design, and custom construction.",
+      "Discover Prime Pro Builder's integrated approach across residential construction, commercial construction, 2D/3D architectural design, and land & properties in Chennai.",
     url: `${SITE_IDENTITY.url}/about`,
     images: ["/images/hero-architecture.jpg"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Prime Pro Builder | Real Estate, Architecture & Construction",
+    title: "About Prime Pro Builder | Builders in Chennai",
     description:
-      "Discover Prime Pro Builder's integrated approach across property transactions, 2D/3D architectural design, and custom construction.",
+      "Residential and commercial construction, 2D/3D architectural design, and property services in Chennai.",
     images: ["/images/hero-architecture.jpg"],
   },
 };
+
+const organizationId = `${SITE_IDENTITY.url}/#organization`;
 
 const aboutJsonLd = [
   {
@@ -50,6 +52,30 @@ const aboutJsonLd = [
     name: "About Prime Pro Builder",
     url: `${SITE_IDENTITY.url}/about`,
     description: SITE_IDENTITY.description,
+    mainEntity: {
+      "@id": organizationId,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": ["GeneralContractor", "Organization"],
+    "@id": organizationId,
+    name: SITE_IDENTITY.name,
+    url: SITE_IDENTITY.url,
+    email: SITE_IDENTITY.email,
+    telephone: SITE_IDENTITY.phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "45/13, Korukkupet, Washermanpet",
+      addressLocality: "Chennai",
+      addressRegion: "Tamil Nadu",
+      postalCode: "600021",
+      addressCountry: "IN",
+    },
+    areaServed: {
+      "@type": "City",
+      name: "Chennai",
+    },
   },
 ];
 

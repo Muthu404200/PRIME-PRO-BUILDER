@@ -672,7 +672,7 @@ export default function Navbar() {
                       className="h-3.5 w-3.5 text-[#E97824]"
                       aria-hidden="true"
                     />
-                    <span>{NAVBAR_TOP_BAR.email}</span>
+                    <span className="break-all">{NAVBAR_TOP_BAR.email}</span>
                   </a>
                   <div className="flex items-center gap-2 text-[#64748B]">
                     <MapPin

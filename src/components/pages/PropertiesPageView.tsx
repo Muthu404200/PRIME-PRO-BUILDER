@@ -75,7 +75,7 @@ export default function PropertiesPageView() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href={`tel:${SITE_IDENTITY.phone}`}
+                  href={SITE_IDENTITY.phoneHref}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#153B70]/25 bg-white px-7 py-3.5 text-sm sm:text-base font-semibold text-[#153B70] transition-colors hover:bg-[#F7F8FA]"
                 >
                   <Phone
@@ -93,8 +93,7 @@ export default function PropertiesPageView() {
                   src="/images/arch-commercial.jpg"
                   alt="Commercial building and developed urban property representing Prime Pro Builder real estate services"
                   fill
-                  preload={true}
-                  loading="eager"
+                  preload
                   sizes="(max-width: 1023px) 100vw, 48vw"
                   className="object-cover"
                 />
@@ -246,7 +245,7 @@ export default function PropertiesPageView() {
         className="border-t border-[#E2E8F0] bg-[#F7F8FA] py-16 sm:py-20"
       >
         <SlideUp className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 sm:p-12 text-center shadow-[0_20px_50px_rgba(21,59,112,0.06)]">
+          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-12 text-center shadow-[0_20px_50px_rgba(21,59,112,0.06)]">
             <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#92236F]/10 text-[#92236F]">
               <Handshake className="h-7 w-7" aria-hidden="true" />
             </span>
