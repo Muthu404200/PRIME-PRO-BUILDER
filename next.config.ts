@@ -8,11 +8,36 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      {
-        source: "/index1.html",
-        destination: "/",
-        permanent: true,
-      },
+       {
+      source: "/index1.html",
+      destination: "/",
+      permanent: true,
+    },
+    {
+      source: "/contact.html",
+      destination: "/contact",
+      permanent: true,
+    },
+    {
+      source: "/ourprojects.html",
+      destination: "/architecture",
+      permanent: true,
+    },
+    {
+      source: "/about.html",
+      destination: "/about",
+      permanent: true,
+    },
+    {
+      source: "/properties.html",
+      destination: "/properties",
+      permanent: true,
+    },
+    {
+      source: "/architecture.html",
+      destination: "/architecture",
+      permanent: true,
+    },
     ];
   },
 
